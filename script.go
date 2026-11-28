@@ -271,11 +271,10 @@ func (processor *BackgroundProcessor) RunAsyncMetricsCollector(fieldProcessor Fi
 	if instanceName, hasInstanceName := configService.String("metrics.instance_name"); hasInstanceName && instanceName != "" {
 		appName += "/" + instanceName
 	}
-	counter := 0
-
 	GoroutineWithRestart(func() {
 		ormService := service.DI().OrmEngine().Clone()
 		flusher := ormService.NewFlusher()
+		counter := 0
 
 		log.Println("starting metrics collector")
 
@@ -372,6 +371,7 @@ func (processor *BackgroundProcessor) RunAsyncMetricsCollector(fieldProcessor Fi
 
 			if counter == countFlusher {
 				flusher.Flush()
+				flusher.Clear()
 				counter = 0
 			}
 		}
