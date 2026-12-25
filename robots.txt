@@ -1,0 +1,4 @@
+User-agent:*
+Disallow:
+
+Sitemap: https://coretrix.github.io/hitrix/sitemap.xml
