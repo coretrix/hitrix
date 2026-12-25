@@ -31,7 +31,7 @@ func (seed *UsersSeed) Execute(ormService *beeorm.Engine) {
 }
 ```
 And after your server definition (such as the one in [server.go](example/server.go)),
-you could use it to run the seeds just like you would run any script (explained earlier in the [scripts seciton](#running-scripts)) as follows:
+you could use it to run the seeds just like you would run any script (explained earlier in the [scripts section](./script.md)) as follows:
 ```go
 // Server Definition
 s,_ := hitrix.New()

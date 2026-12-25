@@ -43,8 +43,9 @@ To change the documentation you need to execute next steps:
 
 1. Go to `/docs/docs` folder
 2. Change the documentation using `.md` files
-3. If you want to change sidebar or navbar you can do it in `/docs/docs/.vuepress/config.js`
-4. Run it on localhost from, folder `/docs` using `yarn docs:dev`
+3. If you want to change sidebar or navbar you can do it in `/docs/docs/.vuepress/config.mjs`
+4. In `/docs`, use Node.js 24 (`nvm install && nvm use`), install dependencies with `npm ci`, and run `npm run docs:dev`.
+   Build the site with `npm run docs:build`.
 5. Push your changes
 
 If you create a new service and write documentation for it please follow next template:

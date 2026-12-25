@@ -1,7 +1,7 @@
 module.exports = [
     {
         text: 'Guide',
-        children: [
+        items: [
             {
                 text: 'Introduction',
                 collapsible: false,
@@ -9,7 +9,7 @@ module.exports = [
             },
             {
                 text: 'Services',
-                children: [
+                items: [
                     {
                         text: 'App',
                         link: '/guide/services/app',
@@ -145,7 +145,7 @@ module.exports = [
             },
             {
                 text: 'Features',
-                children: [
+                items: [
                     {
                         text: 'Flags',
                         link: '/guide/features/flags',
