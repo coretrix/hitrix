@@ -30,14 +30,17 @@ func (controller *DevPanelController) PostRedisSearchReindexEntity(c *gin.Contex
 	appService := service.DI().App()
 	pool := c.Param("pool")
 	allowedPool := false
+
 	if appService.DevPanel != nil && appService.RedisPools != nil {
 		for _, searchPool := range appService.RedisPools.Search {
 			if searchPool == pool {
 				allowedPool = true
+
 				break
 			}
 		}
 	}
+
 	if !allowedPool {
 		response.ErrorResponseGlobal(c, "unknown Redis Search pool", nil)
 
@@ -45,12 +48,14 @@ func (controller *DevPanelController) PostRedisSearchReindexEntity(c *gin.Contex
 	}
 
 	ormService := service.DI().OrmEngineForContext(c.Request.Context())
+
 	found, err := redissearch.ReindexEntity(ormService, pool, c.Param("index"), id)
 	if err != nil {
 		response.ErrorResponseGlobal(c, err, nil)
 
 		return
 	}
+
 	if !found {
 		c.JSON(http.StatusNotFound, response.Error{GlobalError: "record not found or excluded from this index"})
 

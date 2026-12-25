@@ -8,19 +8,19 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/credentials"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/coretrix/trixorm"
 
 	"github.com/coretrix/hitrix/pkg/entity"
+	"github.com/coretrix/hitrix/service/component/amazon"
 	"github.com/coretrix/hitrix/service/component/clock"
 	"github.com/coretrix/hitrix/service/component/config"
 )
 
 type AmazonOSS struct {
-	client       *s3.S3
+	client       *s3.Client
 	clockService clock.IClock
 	ctx          context.Context
 	buckets      bucketsConfig
@@ -54,22 +54,12 @@ func NewAmazonOSS(configService config.IConfig, clockService clock.IClock, names
 		return nil, errors.New("missing region")
 	}
 
-	newSession, err := session.NewSession(&aws.Config{
-		Credentials:      credentials.NewStaticCredentials(accessKeyID, secretAccessKey, ""),
-		Endpoint:         aws.String(endpoint),
-		S3ForcePathStyle: aws.Bool(true),
-		Region:           aws.String(region),
-		DisableSSL:       aws.Bool(disableSSL),
-	})
-
-	if err != nil {
-		return nil, err
-	}
+	s3Client := amazon.NewS3Client(endpoint, accessKeyID, secretAccessKey, region, disableSSL)
 
 	bucketsConfiguration, namespacesConfiguration := loadConfig(configService, namespaces)
 
 	return &AmazonOSS{
-		client:       s3.New(newSession),
+		client:       s3Client,
 		clockService: clockService,
 		ctx:          context.Background(),
 		buckets:      bucketsConfiguration,
@@ -129,7 +119,7 @@ func (ossStorage *AmazonOSS) GetObjectSignedURL(namespace Namespace, object *ent
 
 	now := ossStorage.clockService.Now()
 
-	if now.After(expires) {
+	if !expires.After(now) {
 		return "", errors.New("expire time is before now")
 	}
 
@@ -138,12 +128,15 @@ func (ossStorage *AmazonOSS) GetObjectSignedURL(namespace Namespace, object *ent
 		return "", err
 	}
 
-	req, _ := ossStorage.client.GetObjectRequest(&s3.GetObjectInput{
+	request, err := s3.NewPresignClient(ossStorage.client).PresignGetObject(ossStorage.ctx, &s3.GetObjectInput{
 		Bucket: aws.String(bucketConfig.Name),
-		Key:    aws.String(object.StorageKey)},
-	)
+		Key:    aws.String(object.StorageKey),
+	}, s3.WithPresignExpires(expires.Sub(now)))
+	if err != nil {
+		return "", err
+	}
 
-	return req.Presign(expires.Sub(now))
+	return request.URL, nil
 }
 
 func (ossStorage *AmazonOSS) GetObjectBase64Content(_ Namespace, _ *entity.FileObject) (string, error) {
@@ -172,10 +165,10 @@ func (ossStorage *AmazonOSS) UploadObjectFromByte(
 	}
 
 	if bucketConfig.ACL != "" {
-		putObjectInput.ACL = aws.String(bucketConfig.ACL)
+		putObjectInput.ACL = types.ObjectCannedACL(bucketConfig.ACL)
 	}
 
-	_, err = ossStorage.client.PutObject(putObjectInput)
+	_, err = ossStorage.client.PutObject(ossStorage.ctx, putObjectInput)
 	if err != nil {
 		return entity.FileObject{}, err
 	}
@@ -211,7 +204,6 @@ func (ossStorage *AmazonOSS) UploadObjectFromBase64(
 
 func (ossStorage *AmazonOSS) GetNamespaceBucketConfig(namespace Namespace) (*BucketConfig, error) {
 	bucketConfig, err := ossStorage.namespaces.getBucketConfig(namespace)
-
 	if err != nil {
 		return nil, err
 	}
@@ -243,9 +235,9 @@ func (ossStorage *AmazonOSS) DeleteObject(namespace Namespace, object *entity.Fi
 		return err
 	}
 
-	_, err = ossStorage.client.DeleteObjects(&s3.DeleteObjectsInput{
+	_, err = ossStorage.client.DeleteObjects(ossStorage.ctx, &s3.DeleteObjectsInput{
 		Bucket: aws.String(bucketConfig.Name),
-		Delete: &s3.Delete{Objects: []*s3.ObjectIdentifier{{
+		Delete: &types.Delete{Objects: []types.ObjectIdentifier{{
 			Key: aws.String(object.StorageKey),
 		}}},
 	})

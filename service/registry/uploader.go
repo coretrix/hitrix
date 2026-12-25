@@ -2,7 +2,7 @@ package registry
 
 import (
 	"github.com/sarulabs/di"
-	tusd "github.com/tus/tusd/pkg/handler"
+	tusd "github.com/tus/tusd/v2/pkg/handler"
 
 	"github.com/coretrix/hitrix/service"
 	"github.com/coretrix/hitrix/service/component/oss"

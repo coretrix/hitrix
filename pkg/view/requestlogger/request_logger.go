@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/coretrix/trixorm"
-	"github.com/xorcare/pointer"
 
 	listDto "github.com/coretrix/hitrix/pkg/dto/list"
 	"github.com/coretrix/hitrix/pkg/dto/requestlogger"
@@ -140,7 +139,7 @@ func RequestsLogger(ctx context.Context, userListRequest listDto.RequestDTOList)
 			AppName:         requestLoggerEntity.AppName,
 			Request:         string(requestLoggerEntity.Request),
 			Response:        string(requestLoggerEntity.Response),
-			Log:             pointer.String(string(requestLoggerEntity.Log)),
+			Log:             new(string(requestLoggerEntity.Log)),
 			Status:          requestLoggerEntity.Status,
 			RequestDuration: requestLoggerEntity.RequestDuration,
 			CreatedAt:       requestLoggerEntity.CreatedAt,

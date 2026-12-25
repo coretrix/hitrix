@@ -79,7 +79,12 @@ func (g *GoogleMapsProvider) extractRegionAndCity(results []maps.GeocodingResult
 	return
 }
 
-func (g *GoogleMapsProvider) ReverseGeocode(ctx context.Context, latLng *LatLng, language string, skipFormattedAddressComponents bool) (*Address, interface{}, error) {
+func (g *GoogleMapsProvider) ReverseGeocode(
+	ctx context.Context,
+	latLng *LatLng,
+	language string,
+	skipFormattedAddressComponents bool,
+) (*Address, interface{}, error) {
 	response, err := g.client.ReverseGeocode(
 		ctx,
 		&maps.GeocodingRequest{
@@ -104,6 +109,7 @@ func (g *GoogleMapsProvider) ReverseGeocode(ctx context.Context, latLng *LatLng,
 	}
 
 	administrativeAreaL1, cityName := g.extractRegionAndCity(response)
+
 	formattedAddress := response[0].FormattedAddress
 	if skipFormattedAddressComponents {
 		formattedAddress = excludeFormattedAddressComponents(
@@ -132,7 +138,6 @@ func (g *GoogleMapsProvider) ReverseGeocode(ctx context.Context, latLng *LatLng,
 
 func (g *GoogleMapsProvider) SnapToRoad(ctx context.Context, dto *maps.SnapToRoadRequest) (*maps.SnapToRoadResponse, error) {
 	snapResponse, err := g.client.SnapToRoad(ctx, dto)
-
 	if err != nil {
 		return nil, err
 	}
@@ -183,6 +188,7 @@ func getExcludedAddressComponentNames(
 		if addressComponent.LongName != "" {
 			excludedNames[addressComponent.LongName] = struct{}{}
 		}
+
 		if addressComponent.ShortName != "" {
 			excludedNames[addressComponent.ShortName] = struct{}{}
 		}

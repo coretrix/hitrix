@@ -26,6 +26,7 @@ func ServiceProviderAuthentication() *service.DefinitionGlobal {
 		Name: service.AuthenticationService,
 		Build: func(ctn di.Container) (interface{}, error) {
 			appService := ctn.Get(service.AppService).(*app.App)
+
 			configService := ctn.Get(service.ConfigService).(config.IConfig)
 			if configService == nil {
 				panic("`config is nil")

@@ -11,15 +11,15 @@ import (
 type SimpleGenerator struct {
 }
 
-func (g *SimpleGenerator) GenerateRandomRangeNumber(min, max int64) int64 {
-	bg := big.NewInt(max - min)
+func (g *SimpleGenerator) GenerateRandomRangeNumber(minValue, maxValue int64) int64 {
+	bg := big.NewInt(maxValue - minValue)
 
 	n, err := rand.Int(rand.Reader, bg)
 	if err != nil {
 		panic(err)
 	}
 
-	return n.Int64() + min
+	return n.Int64() + minValue
 }
 
 func (g *SimpleGenerator) GenerateSha256Hash(input string) string {
@@ -39,10 +39,10 @@ const (
 
 func (g *SimpleGenerator) RandomPasswordGenerator(passwordLength int) string {
 	var password strings.Builder
-	max := big.NewInt(int64(len(allCharSet)))
+	characterCount := big.NewInt(int64(len(allCharSet)))
 
 	for i := 0; i < passwordLength; i++ {
-		num, err := rand.Int(rand.Reader, max)
+		num, err := rand.Int(rand.Reader, characterCount)
 		if err != nil {
 			panic(err)
 		}
@@ -56,10 +56,10 @@ func (g *SimpleGenerator) RandomPasswordGenerator(passwordLength int) string {
 func (g *SimpleGenerator) RandomPINCodeGenerator(codeLength int) string {
 	charSet := lowerCharSet + numberSet
 	var code strings.Builder
-	max := big.NewInt(int64(len(charSet)))
+	characterCount := big.NewInt(int64(len(charSet)))
 
 	for i := 0; i < codeLength; i++ {
-		num, err := rand.Int(rand.Reader, max)
+		num, err := rand.Int(rand.Reader, characterCount)
 		if err != nil {
 			panic(err)
 		}

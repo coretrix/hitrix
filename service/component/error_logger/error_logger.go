@@ -6,6 +6,7 @@ import (
 	"crypto/md5"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -189,6 +190,7 @@ func parseStackFileLine(stack []byte) (file string, line int) {
 		file string
 		line int
 	}
+
 	for _, lineBytes := range bytes.Split(stack, []byte{'\n'}) {
 		if m := stackFileLineRe.FindSubmatch(lineBytes); len(m) == 3 {
 			f := string(m[1])
@@ -203,13 +205,16 @@ func parseStackFileLine(stack []byte) (file string, line int) {
 			}{f, l})
 		}
 	}
+
 	if len(external) == 0 {
 		return "", 0
 	}
+
 	idx := 0
 	if len(external) >= 2 {
 		idx = 1 // panic path: first external is defer, second is panic site
 	}
+
 	return external[idx].file, external[idx].line
 }
 
@@ -309,7 +314,7 @@ func (e *RedisErrorLogger) log(
 
 	if (e.sentryService != nil && !e.appService.IsInLocalMode() && !e.appService.IsInTestMode() && !e.appService.IsInQAMode()) &&
 		shouldSendNotification(counter) {
-		e.sentryService.CaptureException(fmt.Errorf(value.Message))
+		e.sentryService.CaptureException(errors.New(value.Message))
 	}
 }
 
@@ -318,6 +323,7 @@ func buildErrorKeySource(appName string, file string, line int, errorCode string
 	if errorCode != "" {
 		keySource += ":" + errorCode
 	}
+
 	if scopeID != "" {
 		keySource += ":" + scopeID
 	}
@@ -402,7 +408,7 @@ func function(pc uintptr) []byte {
 		name = name[period+1:]
 	}
 
-	name = bytes.Replace(name, centerDot, dot, -1)
+	name = bytes.ReplaceAll(name, centerDot, dot)
 
 	return name
 }

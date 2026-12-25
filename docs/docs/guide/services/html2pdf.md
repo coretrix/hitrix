@@ -16,12 +16,16 @@ Access the service:
 ```go
 service.DI().HTML2PDFService()
 ```
-Using `HtmlToPdf()` function to generate PDF from html:
+Using `HTMLToPdf()` function to generate PDF from html:
 ```go
-pdfBytes := html2pdfService.HtmlToPdf("<html><p>Hi!</p></html>")
+pdfBytes := html2pdfService.HTMLToPdf("<html><p>Hi!</p></html>")
 ```
 
 Recommended docker file for Chrome headless:
 ```
 https://hub.docker.com/r/chromedp/headless-shell/
 ```
+
+The service uses the typed chromedp API and connects to the configured remote
+Chrome instance. Keep the remote Chrome/headless-shell version current when
+upgrading chromedp. The HTML load event is awaited before printing.

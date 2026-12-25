@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/xorcare/pointer"
 )
 
 func TestGetGroupName(t *testing.T) {
@@ -21,7 +20,7 @@ func TestGetGroupName(t *testing.T) {
 			expectedGroupName: "first_group",
 		}, {
 			streamName:        "first",
-			suffix:            pointer.String("name"),
+			suffix:            new("name"),
 			expectedGroupName: "first_group_name",
 		},
 	}

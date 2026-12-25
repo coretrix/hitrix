@@ -42,7 +42,7 @@ func main() {
 		Name: "aa",
 
 		Script: true,
-		Build: func(ctn di.Container) (interface{}, error) {
+		Build: func(_ di.Container) (interface{}, error) {
 			return &testScript{"takie tam", false}, nil
 		},
 	})
@@ -50,7 +50,7 @@ func main() {
 		Name: "bb",
 
 		Script: true,
-		Build: func(ctn di.Container) (interface{}, error) {
+		Build: func(_ di.Container) (interface{}, error) {
 			return &testScript{"takie tam dwa", true}, nil
 		},
 	})

@@ -151,7 +151,7 @@ func (u *translationService) GetTextWithVars(
 	text := translationTextEntity.Text
 
 	for paramName, value := range variables {
-		text = strings.Replace(text, fmt.Sprintf("[[%s]]", paramName), fmt.Sprintf("%v", value), -1)
+		text = strings.ReplaceAll(text, fmt.Sprintf("[[%s]]", paramName), fmt.Sprintf("%v", value))
 	}
 
 	re := regexp.MustCompile(`\[\[(.*?)\]\]`)

@@ -16,11 +16,15 @@ jobs:
           go-version-file: 'go.mod'
 
       - name: Run Linters
-        uses: golangci/golangci-lint-action@v6.1.0
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: v1.55.2
+          version: v2.16.0
           args: --verbose --timeout 5m
           skip-cache: true
+
+      - name: Scan dependencies and compiled tests
+        if: ${{ !cancelled() }}
+        run: make security
   tests:
     name: Tests with coverage
     runs-on: ubuntu-latest

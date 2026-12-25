@@ -87,7 +87,10 @@ func (t *FakeStripeClient) GetPaymentMethod(paymentMethodID string, paymentMetho
 	return args.Get(0).(*stripe.PaymentMethod), args.Error(1)
 }
 
-func (t *FakeStripeClient) DetachPaymentMethod(paymentMethodID string, paymentMethodDetachParams *stripe.PaymentMethodDetachParams) (*stripe.PaymentMethod, error) {
+func (t *FakeStripeClient) DetachPaymentMethod(
+	paymentMethodID string,
+	paymentMethodDetachParams *stripe.PaymentMethodDetachParams,
+) (*stripe.PaymentMethod, error) {
 	args := t.Called(paymentMethodID, paymentMethodDetachParams)
 
 	return args.Get(0).(*stripe.PaymentMethod), args.Error(1)
@@ -117,13 +120,19 @@ func (t *FakeStripeClient) CreatePaymentIntent(paymentIntentParams *stripe.Payme
 	return args.Get(0).(*stripe.PaymentIntent), args.Error(1)
 }
 
-func (t *FakeStripeClient) ConfirmPaymentIntent(paymentIntentID string, paymentIntentConfirmParams *stripe.PaymentIntentConfirmParams) (*stripe.PaymentIntent, error) {
+func (t *FakeStripeClient) ConfirmPaymentIntent(
+	paymentIntentID string,
+	paymentIntentConfirmParams *stripe.PaymentIntentConfirmParams,
+) (*stripe.PaymentIntent, error) {
 	args := t.Called(paymentIntentID, paymentIntentConfirmParams)
 
 	return args.Get(0).(*stripe.PaymentIntent), args.Error(1)
 }
 
-func (t *FakeStripeClient) CancelPaymentIntent(paymentIntentID string, paymentIntentCancelParams *stripe.PaymentIntentCancelParams) (*stripe.PaymentIntent, error) {
+func (t *FakeStripeClient) CancelPaymentIntent(
+	paymentIntentID string,
+	paymentIntentCancelParams *stripe.PaymentIntentCancelParams,
+) (*stripe.PaymentIntent, error) {
 	args := t.Called(paymentIntentID, paymentIntentCancelParams)
 
 	return args.Get(0).(*stripe.PaymentIntent), args.Error(1)

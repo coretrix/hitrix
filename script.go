@@ -86,6 +86,7 @@ func (processor *BackgroundProcessor) RunScript(s app.IScript) {
 
 			processor.run(s)
 			log.Println(color.InGreen("Finished script") + " - " + s.Description())
+
 			processor.Server.done <- true
 
 			return
@@ -207,6 +208,7 @@ func (processor *BackgroundProcessor) RunAsyncOrmConsumer() {
 		log.Println("starting orm background consumer")
 
 		asyncConsumer := trixorm.NewBackgroundConsumer(ormService)
+
 		for {
 			if asyncConsumer.Digest(appService.GlobalContext) {
 				log.Println("orm background consumer exited successfully")
@@ -267,10 +269,12 @@ func (processor *BackgroundProcessor) RunAsyncMetricsCollector(fieldProcessor Fi
 	}
 
 	ticker := time.NewTicker(time.Duration(intervalCollectorInMilli) * time.Millisecond)
+
 	appName := service.DI().App().Name
 	if instanceName, hasInstanceName := configService.String("metrics.instance_name"); hasInstanceName && instanceName != "" {
 		appName += "/" + instanceName
 	}
+
 	GoroutineWithRestart(func() {
 		ormService := service.DI().OrmEngine().Clone()
 		flusher := ormService.NewFlusher()
@@ -317,7 +321,6 @@ func (processor *BackgroundProcessor) RunAsyncMetricsCollector(fieldProcessor Fi
 						//
 						//	continue
 						//}
-
 						if k == "PauseNs" {
 							pauseNSInfSlice := v.([]interface{})
 							pauseNS := [256]uint64{}
@@ -372,6 +375,7 @@ func (processor *BackgroundProcessor) RunAsyncMetricsCollector(fieldProcessor Fi
 			if counter == countFlusher {
 				flusher.Flush()
 				flusher.Clear()
+
 				counter = 0
 			}
 		}

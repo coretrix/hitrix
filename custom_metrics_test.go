@@ -14,11 +14,14 @@ func TestCustomMetricsAreThreadSafeAndSnapshotValues(t *testing.T) {
 	var waitGroup sync.WaitGroup
 	for range 100 {
 		waitGroup.Add(1)
+
 		go func() {
 			defer waitGroup.Done()
+
 			AddCustomMetric(name, 1)
 		}()
 	}
+
 	waitGroup.Wait()
 
 	require.Equal(t, float64(100), customMetricsSnapshot()[name])

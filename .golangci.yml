@@ -1,52 +1,74 @@
+version: "2"
+run:
+  timeout: 5m
 linters:
   enable:
     - forbidigo
-    - goimports
-    - gci
+    - funlen
     - gocyclo
     - gosec
-    - nolintlint
-    - stylecheck
-    - unparam
-    - whitespace
-    - revive
-    - wsl
-    - funlen
     - lll
     - misspell
     - nilerr
     - nlreturn
-
-linters-settings:
-  funlen:
-    lines: 260 #TODO Krasi: switch to 100
-    statements: 88 #TODO Krasi: switch to 50
-  wsl:
-    allow-cuddle-declarations: true
-  gocyclo:
-    min-complexity: 67 #TODO Krasi: switch to 15
-  goimports:
-    local-prefixes: github.com/coretrix/hitrix
-  gci:
-    sections:
-      - standard # Standard section: captures all standard packages.
-      - default # Default section: contains all imports that could not be matched to another section type.
-      - prefix(github.com/coretrix/hitrix) # Custom section: groups all imports with the specified Prefix.
-  lll:
-    line-length: 150
-  misspell:
-    locale: US
-  nolintlint:
-    require-explanation: true
-  forbidigo:
-    forbid:
-      - ^fmt\.Print(|f|ln)$
-      - ^spew\.Dump$
-
+    - nolintlint
+    - revive
+    - staticcheck
+    - unparam
+    - whitespace
+    - wsl_v5
+  settings:
+    forbidigo:
+      forbid:
+        - pattern: ^fmt\.Print(|f|ln)$
+        - pattern: ^spew\.Dump$
+    funlen:
+      lines: 260 # TODO Krasi: switch to 100
+      statements: 88 # TODO Krasi: switch to 50
+    gocyclo:
+      min-complexity: 67 # TODO Krasi: switch to 15
+    lll:
+      line-length: 150
+    misspell:
+      locale: US
+    nolintlint:
+      require-explanation: true
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+      disable:
+        - decl
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
-
-run:
-  timeout: 180s
-  go: '1.17'
+formatters:
+  enable:
+    - gci
+    - goimports
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(github.com/coretrix/hitrix)
+    goimports:
+      local-prefixes:
+        - github.com/coretrix/hitrix
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

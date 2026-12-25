@@ -80,7 +80,7 @@ func (a *Apple) GetUserData(ctx context.Context, token string, isAndroid bool) (
 	}
 
 	if resp.Error != "" {
-		return nil, fmt.Errorf(resp.Error)
+		return nil, errors.New(resp.Error)
 	}
 
 	claim, err := apple.GetClaims(resp.IDToken)

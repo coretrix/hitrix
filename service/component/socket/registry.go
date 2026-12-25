@@ -109,9 +109,11 @@ func (registry *Registry) ServeHTTP(
 	if options.ID == "" {
 		return ErrMissingSocketID
 	}
+
 	if options.Namespace == "" {
 		return ErrMissingNamespace
 	}
+
 	eventHandlers, ok := registry.eventHandlersMap[options.Namespace]
 	if !ok || eventHandlers == nil {
 		return fmt.Errorf("%w: %s", ErrUnknownNamespace, options.Namespace)
@@ -200,6 +202,7 @@ func (registry *Registry) register(socketHolder *Socket) {
 		currentSocket.Close()
 		registry.unregisterLocked(currentSocket)
 	}
+
 	registry.Sockets.Store(socketHolder.ID, socketHolder)
 	registry.activeConnections.Add(1)
 
@@ -232,24 +235,31 @@ func (config *Config) applyDefaults() {
 	if config.WriteWait <= 0 {
 		config.WriteWait = defaults.WriteWait
 	}
+
 	if config.PongWait <= 0 {
 		config.PongWait = defaults.PongWait
 	}
+
 	if config.PingPeriod <= 0 || config.PingPeriod >= config.PongWait {
 		config.PingPeriod = defaults.PingPeriod
 	}
+
 	if config.MaxMessageSize <= 0 {
 		config.MaxMessageSize = defaults.MaxMessageSize
 	}
+
 	if config.ReadBufferSize <= 0 {
 		config.ReadBufferSize = defaults.ReadBufferSize
 	}
+
 	if config.WriteBufferSize <= 0 {
 		config.WriteBufferSize = defaults.WriteBufferSize
 	}
+
 	if config.SendBufferSize <= 0 {
 		config.SendBufferSize = defaults.SendBufferSize
 	}
+
 	if config.CheckOrigin == nil {
 		config.CheckOrigin = defaults.CheckOrigin
 	}

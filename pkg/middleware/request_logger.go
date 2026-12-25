@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/coretrix/hitrix/pkg/response"
-	requestlogger "github.com/coretrix/hitrix/service/component/request_logger"
 	"github.com/gin-gonic/gin"
 
 	"github.com/coretrix/hitrix/pkg/entity"
+	"github.com/coretrix/hitrix/pkg/response"
 	"github.com/coretrix/hitrix/service"
+	requestlogger "github.com/coretrix/hitrix/service/component/request_logger"
 )
 
 type dbLogger struct {
@@ -68,6 +68,7 @@ func RequestLoggerHandler(extender func(context *gin.Context, requestEntity *ent
 		requestLoggerEntity.RequestDuration = time.Now().Sub(requestStart).Milliseconds()
 
 		logger.Disable()
+
 		encoded, err := json.Marshal(logger.logs)
 		if err != nil {
 			return

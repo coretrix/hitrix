@@ -58,9 +58,11 @@ func TestServeHTTPManagesSocketLifecycle(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("socket was not registered")
 	}
+
 	require.Equal(t, int64(1), registry.ActiveConnections())
 
 	require.NoError(t, registry.Emit("socket-1", map[string]string{"source": "server"}))
+
 	_, serverMessage, err := connection.ReadMessage()
 	require.NoError(t, err)
 	require.JSONEq(t, `{"source":"server"}`, string(serverMessage))
@@ -156,6 +158,7 @@ func TestServeHTTPReplacesDuplicateConnectionID(t *testing.T) {
 
 	secondConnection, _, err := websocket.DefaultDialer.Dial(websocketURL, nil)
 	require.NoError(t, err)
+
 	defer secondConnection.Close()
 
 	unregisteredFirst := receiveSocket(t, unregistered, "first socket was not unregistered")

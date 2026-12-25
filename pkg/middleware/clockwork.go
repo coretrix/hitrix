@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"strings"
 	"time"
 
@@ -25,13 +26,15 @@ type clockWorkHandler struct {
 }
 
 func (h *clockWorkHandler) Handle(logData map[string]interface{}) {
-	if logData["source"] == "mysql" {
+	switch logData["source"] {
+	case "mysql":
 		microseconds := logData["microseconds"].(int64)
 		milliseconds := float32(microseconds) / float32(1000)
 		query := logData["query"].(string)
 		h.DatabaseDataSource.LogQuery("mysql", query, milliseconds, nil)
-	} else if logData["source"] == "redis" {
+	case "redis":
 		_, hasMisses := logData["miss"]
+
 		operation := logData["operation"].(string)
 		if strings.Contains(operation, "profiler_store.") {
 			return
@@ -45,7 +48,7 @@ func (h *clockWorkHandler) Handle(logData map[string]interface{}) {
 		} else {
 			h.RedisDataSource.LogCache(logData["pool"].(string), dataSource.CacheHit, operation, logData["query"].(string), "", milliseconds, 0)
 		}
-	} else if logData["source"] == "elastic" {
+	case "elastic":
 		microseconds := logData["microseconds"].(int64)
 		milliseconds := float32(microseconds) / float32(1000)
 
@@ -56,14 +59,15 @@ func (h *clockWorkHandler) Handle(logData map[string]interface{}) {
 		if sort, ok := logData["sort"]; ok {
 			query = fmt.Sprint(query, fmt.Sprintf(" SORT: %s", sort))
 		}
+
 		query = fmt.Sprint(query, fmt.Sprintf(" QUERY TIME:%.3f ms", millisecondsQueryTime))
 		h.DatabaseDataSource.LogQuery("elastic", query.(string), milliseconds, nil)
-	} else if logData["source"] == "clickhouse" {
+	case "clickhouse":
 		microseconds := logData["microseconds"].(int64)
 		milliseconds := float32(microseconds) / float32(1000)
 		query := fmt.Sprint(logData["query"])
 		h.DatabaseDataSource.LogQuery("clickhouse", query, milliseconds, nil)
-	} else if logData["source"] == "local_cache" {
+	case "local_cache":
 		originalQuery := logData["query"].(string)
 
 		queryParts := strings.Fields(originalQuery)
@@ -113,6 +117,7 @@ func (h *clockWorkHandler) Handle(logData map[string]interface{}) {
 		case "SET":
 			keyValue := strings.Split(queries, " ")
 			originalKeyArray := strings.Split(keyValue[0], ":")
+
 			if len(originalKeyArray) == 1 {
 				originalKeyArray = strings.Split(keyValue[0], "_")
 			}
@@ -150,6 +155,7 @@ func Clockwork(ginEngine *gin.Engine) {
 		if !ok {
 			return
 		}
+
 		ormService := service.DI().OrmEngineForContext(c.Request.Context())
 
 		redisDataProvider := &ormDataProvider{RedisStorageProvider: ormService.GetRedis()}
@@ -206,14 +212,21 @@ func Clockwork(ginEngine *gin.Engine) {
 		profilerService.GetRequestDataSource().SetResponseTime(time.Now())
 		profilerService.GetRequestDataSource().EndMemoryUsage()
 
-		profilerService.GetRequestDataSource().SetResponseStatus(int16(c.Writer.Status()))
+		status := c.Writer.Status()
+		if status < math.MinInt16 || status > math.MaxInt16 {
+			panic("HTTP status exceeds int16 range")
+		}
+
+		profilerService.GetRequestDataSource().SetResponseStatus(int16(status))
 
 		profilerService.GetLoggerDataSource().LogDebugString("Request", string(body))
+
 		responseBody, has := c.Get(response.ResponseBody)
 		if has {
 			responseBodyByte, _ := json.Marshal(responseBody)
 			profilerService.GetLoggerDataSource().LogDebugString("Response", string(responseBodyByte))
 		}
+
 		profilerService.SaveData()
 	})
 }

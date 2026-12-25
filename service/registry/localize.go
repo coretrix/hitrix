@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"os"
+	"strconv"
 
 	"github.com/sarulabs/di"
 
@@ -25,10 +26,12 @@ func ServiceProviderLocalize(projectNameEnvVar string) *service.DefinitionGlobal
 				if !ok {
 					return nil, errors.New("missing translation.poeditor.api_key")
 				}
+
 				projectID, ok := configService.String("translation.poeditor.project_id")
 				if !ok {
 					return nil, errors.New("missing translation.poeditor.project_id")
 				}
+
 				language, ok := configService.String("translation.poeditor.language")
 				if !ok {
 					return nil, errors.New("missing translation.poeditor.language")
@@ -48,7 +51,7 @@ func ServiceProviderLocalize(projectNameEnvVar string) *service.DefinitionGlobal
 				path = configService.GetFolderPath() + "/../locale"
 			}
 
-			log.Println("Loading locale files from " + path)
+			log.Printf("Loading locale files from %s", strconv.Quote(path))
 
 			return localize.NewSimpleLocalizer(ctn.Get(service.ErrorLoggerService).(errorlogger.ErrorLogger), apiSource, path), nil
 		},

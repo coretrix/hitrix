@@ -19,6 +19,7 @@ func ServiceProviderFeatureFlag(registry FeatureFlagRegistryInitFunc) *service.D
 		Name: service.FeatureFlagService,
 		Build: func(ctn di.Container) (interface{}, error) {
 			ormConfig := ctn.Get(service.ORMConfigService).(trixorm.ValidatedRegistry)
+
 			entities := ormConfig.GetEntities()
 			if _, ok := entities["entity.FeatureFlagEntity"]; !ok {
 				return nil, errors.New("you should register FeatureFlagEntity")
@@ -37,6 +38,7 @@ func ServiceProviderFeatureFlagWithCache(registry FeatureFlagRegistryInitFunc) *
 		Name: service.FeatureFlagService,
 		Build: func(ctn di.Container) (interface{}, error) {
 			ormConfig := ctn.Get(service.ORMConfigService).(trixorm.ValidatedRegistry)
+
 			entities := ormConfig.GetEntities()
 			if _, ok := entities["entity.FeatureFlagEntity"]; !ok {
 				return nil, errors.New("you should register FeatureFlagEntity")

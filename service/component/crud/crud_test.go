@@ -8,7 +8,6 @@ import (
 
 	"github.com/coretrix/trixorm"
 	"github.com/stretchr/testify/assert"
-	"github.com/xorcare/pointer"
 )
 
 func columns() []*Column {
@@ -131,6 +130,11 @@ func columns() []*Column {
 func TestExtractListParams(t *testing.T) {
 	crud := &Crud{}
 
+	expectedCols := make(map[string]Column)
+	for _, column := range columns() {
+		expectedCols[column.Key] = *column
+	}
+
 	t.Run("Filter By DateRange", func(t *testing.T) {
 		crud := &Crud{}
 		rangeDateTime := Range{
@@ -138,13 +142,14 @@ func TestExtractListParams(t *testing.T) {
 			To:   1725051700000,
 		}
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"RangeDateTimePickerTypeArrayDateTime": rangeDateTime,
 			},
 		})
 		expected := SearchParams{
+			Cols:               expectedCols,
 			Page:               1,
 			PageSize:           15,
 			StringORFilters:    map[string]string{},
@@ -168,14 +173,15 @@ func TestExtractListParams(t *testing.T) {
 
 	t.Run("Filter By SelectTypeIntString", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"SelectTypeIntString":    int64(1),
 				"SelectTypeStringString": "active",
 			},
 		})
 		expected := SearchParams{
+			Cols:                 expectedCols,
 			Page:                 1,
 			PageSize:             15,
 			StringORFilters:      map[string]string{},
@@ -197,13 +203,14 @@ func TestExtractListParams(t *testing.T) {
 
 	t.Run("Filter By InputTypeNumber", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"InputTypeNumber": int64(1),
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
@@ -226,13 +233,14 @@ func TestExtractListParams(t *testing.T) {
 
 	t.Run("Filter By InputTypeNumber - float", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"InputTypeNumber": float64(1),
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
@@ -254,13 +262,14 @@ func TestExtractListParams(t *testing.T) {
 	})
 	t.Run("Filter By InputTypeNumber - float", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"MultiSelectTypeArrayNumber": []int64{1, 100, 112},
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
@@ -282,13 +291,14 @@ func TestExtractListParams(t *testing.T) {
 	})
 	t.Run("Filter By Range number", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
-				"RangeSliderTypeArrayNumber": []int64{1, 100},
+				"RangeSliderTypeArrayNumber": Range{From: 1, To: 100},
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
@@ -310,23 +320,24 @@ func TestExtractListParams(t *testing.T) {
 	})
 	t.Run("Filter By string", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
-				"RangeSliderTypeArrayNumber": []int64{1, 100},
+				"StringTypeSearchable": "example",
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
 			StringORFilters:      map[string]string{},
 			TagFilters:           map[string]string{},
-			StringFilters:        map[string]string{},
+			StringFilters:        map[string]string{"StringTypeSearchable": "example"},
 			ArrayStringFilters:   map[string][]string{},
 			NumberFilters:        map[string]int64{},
 			ArrayNumberFilters:   map[string][]int64{},
-			RangeNumberFilters:   map[string][]int64{"RangeSliderTypeArrayNumber": {1, 100}},
+			RangeNumberFilters:   map[string][]int64{},
 			DateTimeFilters:      map[string]time.Time{},
 			DateFilters:          map[string]time.Time{},
 			RangeDateTimeFilters: map[string][]time.Time{},
@@ -338,13 +349,14 @@ func TestExtractListParams(t *testing.T) {
 	})
 	t.Run("Filter By json.Number", func(t *testing.T) {
 		searchParam := crud.ExtractListParams(columns(), &ListRequest{
-			Page:     pointer.Int(1),
-			PageSize: pointer.Int(15),
+			Page:     new(1),
+			PageSize: new(15),
 			Search: map[string]interface{}{
 				"InputTypeNumber": json.Number("1"),
 			},
 		})
 		expected := SearchParams{
+			Cols:     expectedCols,
 			Page:     1,
 			PageSize: 15,
 
@@ -397,6 +409,7 @@ func TestGenerateListRedisSearchQueryFullText(t *testing.T) {
 	}
 
 	crudService := &Crud{}
+
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := SearchParams{

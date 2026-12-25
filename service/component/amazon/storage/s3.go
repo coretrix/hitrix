@@ -10,17 +10,17 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/credentials"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/coretrix/trixorm"
 
 	"github.com/coretrix/hitrix/pkg/entity"
+	"github.com/coretrix/hitrix/service/component/amazon"
 )
 
 type AmazonS3 struct {
-	client                   *s3.S3
+	client                   *s3.Client
 	ctx                      context.Context
 	environment              string
 	bucketsMapping           map[string]uint64
@@ -37,15 +37,7 @@ func NewAmazonS3(endpoint string,
 	region string,
 	disableSSL bool,
 	environment string) *AmazonS3 {
-	s3Config := &aws.Config{
-		Credentials:      credentials.NewStaticCredentials(accessKeyID, secretAccessKey, ""),
-		Endpoint:         aws.String(endpoint),
-		S3ForcePathStyle: aws.Bool(true),
-		Region:           aws.String(region),
-		DisableSSL:       aws.Bool(disableSSL),
-	}
-	newSession, _ := session.NewSession(s3Config)
-	s3Client := s3.New(newSession)
+	s3Client := amazon.NewS3Client(endpoint, accessKeyID, secretAccessKey, region, disableSSL)
 
 	return &AmazonS3{
 		client:                   s3Client,
@@ -114,20 +106,20 @@ func (amazonS3 *AmazonS3) getBucketName(bucketName string) string {
 }
 
 func (amazonS3 *AmazonS3) DeleteObject(bucket string, objects ...*entity.FileObject) bool {
-	objectIds := make([]*s3.ObjectIdentifier, len(objects))
+	objectIDs := make([]types.ObjectIdentifier, len(objects))
 
 	for i, file := range objects {
-		objectIds[i] = &s3.ObjectIdentifier{
+		objectIDs[i] = types.ObjectIdentifier{
 			Key: aws.String(file.StorageKey),
 		}
 	}
 
 	input := s3.DeleteObjectsInput{
 		Bucket: aws.String(amazonS3.getBucketName(bucket)),
-		Delete: &s3.Delete{Objects: objectIds},
+		Delete: &types.Delete{Objects: objectIDs},
 	}
 
-	deletedObjects, err := amazonS3.client.DeleteObjects(&input)
+	deletedObjects, err := amazonS3.client.DeleteObjects(amazonS3.ctx, &input)
 	if err != nil {
 		panic("s3BucketObjectsDelete:" + err.Error())
 	}
@@ -142,12 +134,11 @@ func (amazonS3 *AmazonS3) putObject(ormService *trixorm.Engine, bucket string, o
 
 	bucket = amazonS3.getBucketName(bucket)
 
-	_, err := amazonS3.client.PutObject(&s3.PutObjectInput{
+	_, err := amazonS3.client.PutObject(amazonS3.ctx, &s3.PutObjectInput{
 		Body:   bytes.NewReader(objectContent),
 		Bucket: aws.String(bucket),
 		Key:    aws.String(objectKey),
 	})
-
 	if err != nil {
 		panic("s3BucketObjectPut:" + err.Error())
 	}
@@ -172,7 +163,6 @@ func (amazonS3 *AmazonS3) UploadObjectFromFile(ormService *trixorm.Engine, bucke
 
 func (amazonS3 *AmazonS3) UploadObjectFromBase64(ormService *trixorm.Engine, bucket, base64content, extension string) Object {
 	byteData, err := base64.StdEncoding.DecodeString(base64content)
-
 	if err != nil {
 		panic(err)
 	}
@@ -186,7 +176,6 @@ func (amazonS3 *AmazonS3) UploadObjectFromByte(ormService *trixorm.Engine, bucke
 
 func (amazonS3 *AmazonS3) UploadImageFromBase64(ormService *trixorm.Engine, bucket, base64image, extension string) Object {
 	byteData, err := base64.StdEncoding.DecodeString(base64image)
-
 	if err != nil {
 		panic(err)
 	}
@@ -200,7 +189,6 @@ func (amazonS3 *AmazonS3) UploadImageFromFile(ormService *trixorm.Engine, bucket
 
 func (amazonS3 *AmazonS3) ReadFile(localFile string) ([]byte, string) {
 	fileContent, err := os.ReadFile(localFile)
-
 	if err != nil {
 		panic(err)
 	}
@@ -259,18 +247,19 @@ func (amazonS3 *AmazonS3) GetObjectSignedURL(bucket string, object *entity.FileO
 
 	bucketByEnv := amazonS3.getBucketName(bucket)
 
-	req, _ := amazonS3.client.GetObjectRequest(&s3.GetObjectInput{
+	if expiresIn <= 0 {
+		panic("signed URL expiration must be positive")
+	}
+
+	request, err := s3.NewPresignClient(amazonS3.client).PresignGetObject(amazonS3.ctx, &s3.GetObjectInput{
 		Bucket: aws.String(bucketByEnv),
-		Key:    aws.String(object.StorageKey)},
-	)
-
-	url, err := req.Presign(expiresIn) // Set link expiration time
-
+		Key:    aws.String(object.StorageKey),
+	}, s3.WithPresignExpires(expiresIn))
 	if err != nil {
 		panic(err)
 	}
 
-	return url
+	return request.URL
 }
 
 func (amazonS3 *AmazonS3) CreateObjectFromKey(ormService *trixorm.Engine, bucket, key string) Object {

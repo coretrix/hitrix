@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/go-redis/redis/v8"
-	"github.com/xorcare/pointer"
 
 	"github.com/coretrix/hitrix/pkg/dto/delayedqueue"
 	"github.com/coretrix/hitrix/service"
@@ -28,7 +27,7 @@ func Get(ctx context.Context) *delayedqueue.List {
 			ByScore: true})
 
 		if len(values) > 0 {
-			result.Rows[i].LatestItem = pointer.Uint64(uint64(values[0].Score))
+			result.Rows[i].LatestItem = new(uint64(values[0].Score))
 		}
 	}
 

@@ -150,6 +150,7 @@ func (configuration uploadConfig) Get(_ string, _ ...bool) (interface{}, bool) {
 func TestGoogleResumableUploadOAuthCancellation(t *testing.T) {
 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
+	//nolint:gosec // This fixture serializes a freshly generated test key, never production credentials.
 	credentials, err := json.Marshal(map[string]string{
 		"type": "service_account", "client_email": "test@example.com",
 		"private_key": string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(privateKey)})),

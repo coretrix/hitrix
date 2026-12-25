@@ -11,13 +11,11 @@ import (
 	"github.com/coretrix/hitrix/service/component/app"
 	"github.com/coretrix/hitrix/service/component/authentication"
 	"github.com/coretrix/hitrix/service/component/calendar"
-	"github.com/coretrix/hitrix/service/component/checkout"
 	"github.com/coretrix/hitrix/service/component/clock"
 	"github.com/coretrix/hitrix/service/component/config"
 	"github.com/coretrix/hitrix/service/component/crud"
 	"github.com/coretrix/hitrix/service/component/ddos"
 	dynamiclink "github.com/coretrix/hitrix/service/component/dynamic_link"
-	"github.com/coretrix/hitrix/service/component/elorus"
 	errorlogger "github.com/coretrix/hitrix/service/component/error_logger"
 	"github.com/coretrix/hitrix/service/component/exporter"
 	"github.com/coretrix/hitrix/service/component/fcm"
@@ -25,9 +23,7 @@ import (
 	fileextractor "github.com/coretrix/hitrix/service/component/file_extractor"
 	"github.com/coretrix/hitrix/service/component/generator"
 	"github.com/coretrix/hitrix/service/component/geocoding"
-	googleanalytics "github.com/coretrix/hitrix/service/component/google_analytics"
 	"github.com/coretrix/hitrix/service/component/html2pdf"
-	"github.com/coretrix/hitrix/service/component/instagram"
 	"github.com/coretrix/hitrix/service/component/jwt"
 	"github.com/coretrix/hitrix/service/component/kubernetes"
 	licenseplaterecognizer "github.com/coretrix/hitrix/service/component/license_plate_recognizer"
@@ -71,7 +67,6 @@ const (
 	AmazonS3Service               = "amazon_s3"
 	UploaderService               = "uploader"
 	StripeService                 = "stripe"
-	CheckoutService               = "checkout"
 	DynamicLinkService            = "dynamic_link"
 	SocketRegistryService         = "socket_registry"
 	APILoggerService              = "api_logger"
@@ -92,9 +87,6 @@ const (
 	FeatureFlagService            = "feature_flag"
 	TemplateService               = "template"
 	TranslationService            = "translation"
-	ElorusService                 = "elorus"
-	InstagramService              = "instagram"
-	GoogleAnalyticsService        = "google_analytics"
 	KubernetesService             = "kubernetes"
 	SentryService                 = "sentry"
 	RequestLoggerService          = "request_logger"
@@ -109,10 +101,6 @@ var dicInstance = &DIContainer{}
 
 func DI() *DIContainer {
 	return dicInstance
-}
-
-func (d *DIContainer) Checkout() checkout.ICheckout {
-	return GetServiceRequired(CheckoutService).(checkout.ICheckout)
 }
 
 func (d *DIContainer) Exporter() exporter.IExporter {
@@ -257,18 +245,6 @@ func (d *DIContainer) Template() template.ITemplateInterface {
 
 func (d *DIContainer) Calendar() calendar.ICalendar {
 	return GetServiceRequired(CalendarService).(calendar.ICalendar)
-}
-
-func (d *DIContainer) Elorus() elorus.IProvider {
-	return GetServiceRequired(ElorusService).(elorus.IProvider)
-}
-
-func (d *DIContainer) Instagram() instagram.IAPIManager {
-	return GetServiceRequired(InstagramService).(instagram.IAPIManager)
-}
-
-func (d *DIContainer) GoogleAnalytics() googleanalytics.IAPIManager {
-	return GetServiceRequired(GoogleAnalyticsService).(googleanalytics.IAPIManager)
 }
 
 func (d *DIContainer) Kubernetes() kubernetes.IProvider {

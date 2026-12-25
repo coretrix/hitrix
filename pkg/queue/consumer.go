@@ -111,6 +111,7 @@ func (r *ConsumerRunner) RunConsumerOne(consumer ConsumerOne, groupNameSuffix *s
 				if err := consumer.Consume(r.ormService, event); err != nil {
 					panic(err)
 				}
+
 				event.Ack()
 			}
 
@@ -126,6 +127,7 @@ func (r *ConsumerRunner) RunConsumerOne(consumer ConsumerOne, groupNameSuffix *s
 
 		break
 	}
+
 	log.Printf("RunConsumerOne exited (%s)", queueName)
 }
 
@@ -152,7 +154,9 @@ func (r *ConsumerRunner) RunConsumerOneByModulo(consumer ConsumerOneByModulo, gr
 
 			ormService := r.ormService.Clone()
 			eventsConsumer := ormService.GetEventBroker().Consumer(consumerGroupName)
+
 			service.DI().App().Add(1)
+
 			defer service.DI().App().Done()
 
 			for {
@@ -166,6 +170,7 @@ func (r *ConsumerRunner) RunConsumerOneByModulo(consumer ConsumerOneByModulo, gr
 						if err := consumer.Consume(ormService, event); err != nil {
 							panic(err)
 						}
+
 						event.Ack()
 					}
 
@@ -180,6 +185,7 @@ func (r *ConsumerRunner) RunConsumerOneByModulo(consumer ConsumerOneByModulo, gr
 
 					continue
 				}
+
 				log.Printf("eventsConsumer.Consume returned true for goroutine %d (%s)", currentModulo, queueName)
 				log.Printf("RunConsumerOneByModulo exited (%s)", baseQueueName)
 
@@ -219,7 +225,9 @@ func (r *ConsumerRunner) RunConsumerManyByModulo(consumer ConsumerManyByModulo, 
 
 			ormService := r.ormService.Clone()
 			eventsConsumer := ormService.GetEventBroker().Consumer(consumerGroupName)
+
 			service.DI().App().Add(1)
+
 			defer service.DI().App().Done()
 
 			for {
@@ -343,6 +351,7 @@ func (r *ScalableConsumerRunner) RunScalableConsumerOne(consumer ConsumerOne, gr
 					removeConsumerGroup(eventsConsumer, redis, consumerGroupName, currentIndex)
 					panic(err)
 				}
+
 				event.Ack()
 			}
 

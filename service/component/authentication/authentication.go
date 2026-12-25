@@ -282,7 +282,11 @@ func (t *Authentication) VerifyAccessToken(ormService *trixorm.Engine, accessTok
 	return payload, nil
 }
 
-func (t *Authentication) VerifyAccessTokenTemporary(ormService *trixorm.Engine, accessToken string, entity trixorm.Entity) (map[string]string, error) {
+func (t *Authentication) VerifyAccessTokenTemporary(
+	ormService *trixorm.Engine,
+	accessToken string,
+	entity trixorm.Entity,
+) (map[string]string, error) {
 	payload, err := t.jwtService.VerifyJWTAndGetPayload(t.secret, accessToken, t.clockService.Now().Unix())
 	if payload == nil && err != nil {
 		return nil, err
@@ -485,9 +489,12 @@ func generateAccessKey(id uint64, uuid string) string {
 func getUserIDFromAccessKey(accessKey string) uint64 {
 	accessArr := strings.Split(accessKey, separator)
 	if len(accessArr) == 3 {
-		userIDInt, _ := strconv.ParseInt(accessArr[1], 10, 0)
+		userID, err := strconv.ParseUint(accessArr[1], 10, 64)
+		if err != nil {
+			return 0
+		}
 
-		return uint64(userIDInt)
+		return userID
 	}
 
 	return 0

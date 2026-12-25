@@ -2,6 +2,7 @@ package acl
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/coretrix/trixorm"
 	"github.com/gin-gonic/gin"
@@ -46,6 +47,10 @@ func ListRoles(c *gin.Context, request *crud.ListRequest) *acl.RolesResponseDTO 
 
 	allRoleEntities := make([]*entity.RoleEntity, 0)
 	total := ormService.RedisSearch(&allRoleEntities, query, trixorm.NewPager(searchParams.Page, searchParams.PageSize))
+
+	if total > uint64(math.MaxInt) {
+		panic("role count exceeds int range")
+	}
 
 	result := &acl.RolesResponseDTO{
 		Total:       int(total),

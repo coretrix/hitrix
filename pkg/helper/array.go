@@ -152,6 +152,7 @@ func HasIntersectionInt64(a []int64, b []int64) bool {
 	}
 
 	found := false
+
 mainLoop:
 	for _, l := range low {
 		for _, h := range high {
@@ -174,6 +175,7 @@ func HasIntersectionInt32(a []int32, b []int32) bool {
 	}
 
 	found := false
+
 mainLoop:
 	for _, l := range low {
 		for _, h := range high {
@@ -196,6 +198,7 @@ func HasIntersectionInt(a []int, b []int) bool {
 	}
 
 	found := false
+
 mainLoop:
 	for _, l := range low {
 		for _, h := range high {
@@ -218,6 +221,7 @@ func HasIntersectionUInt64(a []uint64, b []uint64) bool {
 	}
 
 	found := false
+
 mainLoop:
 	for _, l := range low {
 		for _, h := range high {
@@ -240,6 +244,7 @@ func HasIntersectionUInt32(a []uint32, b []uint32) bool {
 	}
 
 	found := false
+
 mainLoop:
 	for _, l := range low {
 		for _, h := range high {

@@ -2,6 +2,7 @@ package helper
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/bojanz/currency"
 )
@@ -30,7 +31,6 @@ func (c Price) StringWithCurrency(currencySymbol string) string {
 
 func (c Price) StringByLocale(locale, inCurrency string) (string, error) {
 	amount, err := currency.NewAmount(c.String(), inCurrency)
-
 	if err != nil {
 		return "", err
 	}
@@ -42,15 +42,36 @@ func NewPrice(amount float64) Price {
 	return Price(amount * unit)
 }
 
+// NewTotalPrice panics if the amount is not finite or the calculation exceeds int64.
 func NewTotalPrice(amount float64, quantity uint64) Price {
-	return NewPrice(float64(NewPrice(amount).Units()*int64(quantity)) / unit)
+	scaledAmount := amount * unit
+	if math.IsNaN(scaledAmount) || math.IsInf(scaledAmount, 0) ||
+		scaledAmount < float64(math.MinInt64) || scaledAmount >= -float64(math.MinInt64) {
+		panic("NewTotalPrice: amount is not a finite price within int64 range")
+	}
+
+	if quantity > math.MaxInt64 {
+		panic("NewTotalPrice: quantity exceeds int64 range")
+	}
+
+	if quantity == 0 {
+		return 0
+	}
+
+	priceUnits := int64(scaledAmount)
+
+	count := int64(quantity)
+	if priceUnits > math.MaxInt64/count || priceUnits < math.MinInt64/count {
+		panic("NewTotalPrice: total price exceeds int64 range")
+	}
+
+	return Price(priceUnits * count)
 }
 
 func GetPriceDTO(priceValue float64, priceCurrencyISO4217, countryCodeAlpha2 string) *DTOPrice {
 	price := NewPrice(priceValue)
 
 	priceWithCurrency, err := price.StringByLocale(countryCodeAlpha2, priceCurrencyISO4217)
-
 	if err != nil {
 		panic(err)
 	}

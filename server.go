@@ -44,8 +44,10 @@ func (h *Hitrix) RunServer(
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			panic(err)
 		}
+
 		h.done <- true
 	}()
+
 	h.await()
 
 	appService := service.DI().App()

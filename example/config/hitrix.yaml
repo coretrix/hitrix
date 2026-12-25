@@ -9,13 +9,6 @@ stripe:
   webhook_secrets:
     checkout: "key"
 
-checkout:
-  secret_key: "secret_key"
-  public_key: "public_key"
-  currency: "GBP"
-  webhook_keys:
-    main: "some_key"
-
 oss:
   amazon:
     endpoint: "https://somestorage.com"

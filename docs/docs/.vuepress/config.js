@@ -28,6 +28,5 @@ module.exports = {
         ['@vuepress/plugin-back-to-top', true],
         ['@vuepress/plugin-medium-zoom', true],
         ['vuepress-plugin-sitemap', { hostname: 'https://coretrix.github.io/hitrix' }],
-        // ['@vuepress/google-analytics', { 'ga': ''}]
     ]
 }

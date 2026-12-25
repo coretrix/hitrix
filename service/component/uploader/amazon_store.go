@@ -1,8 +1,8 @@
 package uploader
 
 import (
-	tusd "github.com/tus/tusd/pkg/handler"
-	"github.com/tus/tusd/pkg/s3store"
+	tusd "github.com/tus/tusd/v2/pkg/handler"
+	"github.com/tus/tusd/v2/pkg/s3store"
 )
 
 type AmazonStore struct {

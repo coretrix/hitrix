@@ -43,10 +43,6 @@ module.exports = [
                         link: '/guide/services/clock',
                     },
                     {
-                        text: 'Checkout',
-                        link: '/guide/services/checkout',
-                    },
-                    {
                         text: 'CRUD',
                         link: '/guide/services/crud',
                     },
@@ -57,10 +53,6 @@ module.exports = [
                     {
                         text: 'Dynamic link',
                         link: '/guide/services/dynamic_link',
-                    },
-                    {
-                        text: 'Elorus - Invoice manager',
-                        link: '/guide/services/elorus',
                     },
                     {
                         text: 'Error logger',
@@ -81,10 +73,6 @@ module.exports = [
                     {
                         text: 'Localizer',
                         link: '/guide/services/localizer',
-                    },
-                    {
-                        text: 'Google Analytics',
-                        link: '/guide/services/google_analytics',
                     },
                     {
                         text: 'Transactional email sender',

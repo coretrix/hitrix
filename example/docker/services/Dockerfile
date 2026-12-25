@@ -1,4 +1,4 @@
-FROM golang:1.19-alpine
+FROM golang:1.27.5-alpine
 
 RUN mkdir -p /go/src/github.com/coretrix/hitrix
 

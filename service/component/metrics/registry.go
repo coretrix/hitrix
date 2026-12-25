@@ -19,9 +19,11 @@ func Set(name string, value float64) {
 
 func Add(name string, delta float64) float64 {
 	item := get(name)
+
 	for {
 		currentBits := item.bits.Load()
 		updated := math.Float64frombits(currentBits) + delta
+
 		if item.bits.CompareAndSwap(currentBits, math.Float64bits(updated)) {
 			return updated
 		}
@@ -30,8 +32,10 @@ func Add(name string, delta float64) float64 {
 
 func Snapshot() map[string]float64 {
 	result := make(map[string]float64)
+
 	values.Range(func(key, value interface{}) bool {
 		result[key.(string)] = math.Float64frombits(value.(*metric).bits.Load())
+
 		return true
 	})
 
@@ -40,5 +44,6 @@ func Snapshot() map[string]float64 {
 
 func get(name string) *metric {
 	value, _ := values.LoadOrStore(name, &metric{})
+
 	return value.(*metric)
 }

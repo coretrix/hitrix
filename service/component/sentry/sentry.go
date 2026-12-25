@@ -25,6 +25,7 @@ func Init(dsn, mode, release string, tracesSampleRate *float64) ISentry {
 
 	err := sentry.Init(sentry.ClientOptions{
 		Dsn:              dsn,
+		EnableTracing:    tracesSampleRateValue > 0,
 		TracesSampleRate: tracesSampleRateValue,
 		Release:          release,
 		Environment:      mode,

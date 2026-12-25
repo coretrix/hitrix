@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mailjet/mailjet-apiv3-go/resources"
 	"github.com/mailjet/mailjet-apiv3-go/v3"
+	"github.com/mailjet/mailjet-apiv3-go/v3/resources"
 
 	"github.com/coretrix/hitrix/service/component/config"
 )
@@ -132,7 +132,7 @@ func (s *Mailjet) sendTemplate(
 	templateData interface{},
 	attachments []mailjet.AttachmentV31,
 ) error {
-	templateID, err := strconv.ParseInt(templateName, 10, 64)
+	templateID, err := strconv.Atoi(templateName)
 	if err != nil {
 		return err
 	}
@@ -180,7 +180,6 @@ func (s *Mailjet) sendTemplate(
 	}
 
 	results, err := s.client.SendMailV31(message)
-
 	if err != nil {
 		return err
 	}

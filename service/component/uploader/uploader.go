@@ -4,10 +4,10 @@ import (
 	"net/http"
 
 	"cloud.google.com/go/storage"
-	"github.com/aws/aws-sdk-go/service/s3"
-	"github.com/tus/tusd/pkg/gcsstore"
-	tusd "github.com/tus/tusd/pkg/handler"
-	"github.com/tus/tusd/pkg/s3store"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/tus/tusd/v2/pkg/gcsstore"
+	tusd "github.com/tus/tusd/v2/pkg/handler"
+	"github.com/tus/tusd/v2/pkg/s3store"
 )
 
 type Uploader interface {
@@ -32,12 +32,11 @@ type TUSDUploader struct {
 }
 
 func GetStore(OSSClient interface{}, bucket string) Store {
-	if _, ok := OSSClient.(storage.Client); ok {
-		return &GoogleStore{store: gcsstore.New(bucket, OSSClient.(gcsstore.GCSAPI))}
-	}
-
-	if _, ok := OSSClient.(*s3.S3); ok {
-		return &AmazonStore{store: s3store.New(bucket, OSSClient.(s3store.S3API))}
+	switch client := OSSClient.(type) {
+	case *storage.Client:
+		return &GoogleStore{store: gcsstore.New(bucket, &gcsstore.GCSService{Client: client})}
+	case *s3.Client:
+		return &AmazonStore{store: s3store.New(bucket, client)}
 	}
 
 	panic("OSSClient store not found")

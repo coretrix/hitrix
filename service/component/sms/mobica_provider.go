@@ -88,6 +88,7 @@ func (g *MobicaProvider) SendSMSMessage(message *Message) (string, error) {
 	}
 
 	headers := g.getHeaders()
+
 	responseBody, _, code, err := helper.Call(
 		context.Background(),
 		"POST",
@@ -96,13 +97,12 @@ func (g *MobicaProvider) SendSMSMessage(message *Message) (string, error) {
 		time.Duration(timeoutInSeconds)*time.Second,
 		body,
 		nil)
-
 	if err != nil {
 		return failure, err
 	}
 
 	if code != http.StatusOK {
-		bodyByte, _ := json.Marshal(body)
+		bodyByte, _ := json.Marshal(body) //nolint:gosec // G117: Mobica request serialization retained for existing error diagnostics.
 
 		return failure, fmt.Errorf("expected status code OK, but got %v Response: %s \n Request: %s", code, string(responseBody), string(bodyByte))
 	}
@@ -114,13 +114,13 @@ func (g *MobicaProvider) SendSMSMessage(message *Message) (string, error) {
 
 	err = json.Unmarshal(responseBody, responseBodyJSON)
 	if err != nil {
-		bodyByte, _ := json.Marshal(body)
+		bodyByte, _ := json.Marshal(body) //nolint:gosec // G117: Mobica request serialization retained for existing error diagnostics.
 
 		return failure, fmt.Errorf("cannot unmarshal response Response: %s \n Request: %s", string(responseBody), string(bodyByte))
 	}
 
 	if responseBodyJSON.Status != 1004 {
-		bodyByte, _ := json.Marshal(body)
+		bodyByte, _ := json.Marshal(body) //nolint:gosec // G117: Mobica request serialization retained for existing error diagnostics.
 
 		return failure, fmt.Errorf("unexpected status code Response: %s \n Request: %s", string(responseBody), string(bodyByte))
 	}

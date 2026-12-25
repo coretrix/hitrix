@@ -27,6 +27,7 @@ func ServiceProviderOTP(emailSenderFunc mail.NewSenderFunc, SMSForceProviders ..
 			generatorService := ctn.Get(service.GeneratorService).(generator.IGenerator)
 
 			providers := make([]otp.IOTPSMSGateway, 0)
+
 			if len(SMSForceProviders) > 0 {
 				for _, forceProvider := range SMSForceProviders {
 					builderFunc, ok := smsOTPProviderBuilderFactory[forceProvider]
@@ -62,6 +63,7 @@ func ServiceProviderOTP(emailSenderFunc mail.NewSenderFunc, SMSForceProviders ..
 					var phonePrefixes []string
 					if len(providerNameWithPhonePrefixes) > 1 {
 						phonePrefixes = make([]string, 0)
+
 						phonePrefixesSplit := strings.Split(providerNameWithPhonePrefixes[1], ",")
 						if len(phonePrefixesSplit) != 0 {
 							phonePrefixes = phonePrefixesSplit
@@ -83,8 +85,10 @@ func ServiceProviderOTP(emailSenderFunc mail.NewSenderFunc, SMSForceProviders ..
 			}
 
 			var emailSender *mail.Sender
+
 			if emailSenderFunc != nil {
 				var err error
+
 				emailSender, err = mail.NewSender(
 					ctn.Get(service.ORMConfigService).(trixorm.ValidatedRegistry),
 					ctn.Get(service.ConfigService).(config.IConfig),

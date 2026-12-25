@@ -125,7 +125,6 @@ func isValid(token, tokenSecret string, tokenExpire int64) (uint64, error) {
 	jwtService := service.DI().JWT()
 
 	err := jwtService.VerifyJWT(tokenSecret, token, tokenExpire)
-
 	if err != nil {
 		return 0, err
 	}

@@ -1,8 +1,8 @@
 package uploader
 
 import (
-	"github.com/tus/tusd/pkg/gcsstore"
-	tusd "github.com/tus/tusd/pkg/handler"
+	"github.com/tus/tusd/v2/pkg/gcsstore"
+	tusd "github.com/tus/tusd/v2/pkg/handler"
 )
 
 type GoogleStore struct {

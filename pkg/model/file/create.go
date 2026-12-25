@@ -60,7 +60,6 @@ func CreateFile(ctx context.Context, newFile *file.RequestDTOUploadImage) (*file
 	}
 
 	obj, err := service.DI().OSService().UploadImageFromFile(ormService, namespace, tempFile.Name())
-
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +74,6 @@ func CreateFile(ctx context.Context, newFile *file.RequestDTOUploadImage) (*file
 	ormService.Flush(fileEntity)
 
 	bucketConfig, err := service.DI().OSService().GetNamespaceBucketConfig(namespace)
-
 	if err != nil {
 		panic(err)
 	}

@@ -18,6 +18,7 @@ func ServiceProviderAmazonS3(bucketsMapping map[string]uint64) *service.Definiti
 		Name: service.AmazonS3Service,
 		Build: func(ctn di.Container) (interface{}, error) {
 			ormConfig := ctn.Get(service.ORMConfigService).(trixorm.ValidatedRegistry)
+
 			entities := ormConfig.GetEntities()
 			if _, ok := entities["entity.S3BucketCounterEntity"]; !ok {
 				return nil, errors.New("you should register S3BucketCounterEntity")
@@ -57,6 +58,7 @@ func ServiceProviderAmazonS3(bucketsMapping map[string]uint64) *service.Definiti
 			}
 
 			bucketsConfigDefinitionsMap := map[string]map[string]string{}
+
 			for k, v := range bucketsConfigDefinitions.(map[interface{}]interface{}) {
 				bucketsConfigDefinitionsInnerMap := map[string]string{}
 				for k1, v1 := range v.(map[interface{}]interface{}) {
@@ -72,6 +74,7 @@ func ServiceProviderAmazonS3(bucketsMapping map[string]uint64) *service.Definiti
 			}
 
 			bucketsPublicURLConfigMap := map[string]map[string]string{}
+
 			for k, v := range bucketsPublicURLConfig.(map[interface{}]interface{}) {
 				bucketsPublicURLConfigInnerMap := map[string]string{}
 

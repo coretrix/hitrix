@@ -1,7 +1,7 @@
 package uploader
 
 import (
-	tusd "github.com/tus/tusd/pkg/handler"
+	tusd "github.com/tus/tusd/v2/pkg/handler"
 )
 
 type Store interface {

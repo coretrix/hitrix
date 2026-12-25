@@ -16,6 +16,7 @@ func EntityIndex(engine *trixorm.Engine, pool, name string) *trixorm.RedisSearch
 	}
 
 	schema := registry.GetTableSchema(name)
+
 	search, found := schema.GetRedisSearch(engine)
 	if !found || search.GetPoolConfig().GetCode() != pool {
 		return nil
@@ -44,12 +45,15 @@ func ReindexEntity(engine *trixorm.Engine, pool, name string, id uint64) (bool, 
 	}
 
 	indexExists := false
+
 	for _, indexName := range engine.GetRedisSearch(pool).ListIndices() {
 		if indexName == name {
 			indexExists = true
+
 			break
 		}
 	}
+
 	if !indexExists {
 		return false, fmt.Errorf("index does not exist")
 	}
@@ -61,6 +65,7 @@ func ReindexEntity(engine *trixorm.Engine, pool, name string, id uint64) (bool, 
 		targetKey: index.Prefixes[0] + strconv.FormatUint(id, 10),
 	}
 	index.Indexer(engine, id-1, pusher)
+
 	if pusher.selectedPusher == nil {
 		return false, nil
 	}

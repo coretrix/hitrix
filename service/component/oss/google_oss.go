@@ -1,6 +1,7 @@
 package oss
 
 import (
+	context0 "context"
 	"encoding/base64"
 	"errors"
 	"io"
@@ -11,7 +12,6 @@ import (
 
 	"cloud.google.com/go/storage"
 	"github.com/coretrix/trixorm"
-	"golang.org/x/net/context"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/option"
@@ -25,9 +25,9 @@ import (
 type GoogleOSS struct {
 	client       *storage.Client
 	uploadClient *http.Client
-	uploadAuth   func(context.Context) oauth2.TokenSource
+	uploadAuth   func(context0.Context) oauth2.TokenSource
 	clockService clock.IClock
-	ctx          context.Context
+	ctx          context0.Context
 	buckets      bucketsConfig
 	namespaces   namespacesConfig
 	accessID     string
@@ -35,7 +35,7 @@ type GoogleOSS struct {
 }
 
 func NewGoogleOSS(configService config.IConfig, clockService clock.IClock, namespaces Namespaces) (IProvider, error) {
-	ctx := context.Background()
+	ctx := context0.Background()
 
 	if !helper.ExistsInDir(".oss.json", configService.GetFolderPath()) {
 		return nil, errors.New(configService.GetFolderPath() + "/.oss.json does not exists")
@@ -43,7 +43,7 @@ func NewGoogleOSS(configService config.IConfig, clockService clock.IClock, names
 
 	credentialsFile := configService.GetFolderPath() + "/.oss.json"
 
-	client, err := storage.NewClient(ctx, option.WithCredentialsFile(credentialsFile))
+	client, err := storage.NewClient(ctx, option.WithAuthCredentialsFile(option.ServiceAccount, credentialsFile))
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +136,6 @@ func (ossStorage *GoogleOSS) GetObjectCDNURL(namespace Namespace, object *entity
 
 func (ossStorage *GoogleOSS) GetNamespaceBucketConfig(namespace Namespace) (*BucketConfig, error) {
 	bucketConfig, err := ossStorage.namespaces.getBucketConfig(namespace)
-
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +174,7 @@ func (ossStorage *GoogleOSS) GetObjectBase64Content(namespace Namespace, object 
 		return "", err
 	}
 
-	reader, err := ossStorage.client.Bucket(bucketConfig.Name).Object(object.StorageKey).NewReader(context.Background())
+	reader, err := ossStorage.client.Bucket(bucketConfig.Name).Object(object.StorageKey).NewReader(context0.Background())
 	if err != nil {
 		return "", err
 	}
@@ -284,7 +283,7 @@ func (ossStorage *GoogleOSS) setObjectContentType(writer *storage.Writer, extens
 		return
 	}
 
-	if extension == ".svg" && writer.ObjectAttrs.ContentType == "" {
-		writer.ObjectAttrs.ContentType = "image/svg+xml"
+	if extension == ".svg" && writer.ContentType == "" {
+		writer.ContentType = "image/svg+xml"
 	}
 }

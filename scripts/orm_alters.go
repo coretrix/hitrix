@@ -16,7 +16,7 @@ func ORMAlters() *service.DefinitionGlobal {
 		Name: "orm-alters",
 
 		Script: true,
-		Build: func(ctn di.Container) (interface{}, error) {
+		Build: func(_ di.Container) (interface{}, error) {
 			return &ORMAltersScript{}, nil
 		},
 	}

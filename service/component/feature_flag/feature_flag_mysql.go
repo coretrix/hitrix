@@ -189,7 +189,6 @@ func (s *serviceFeatureFlag) Sync(ormService *trixorm.Engine, clockService clock
 			}
 
 			err := ormService.FlushWithCheck(featureFlagEntity)
-
 			if err != nil {
 				if duplicateKeyError, ok := err.(*trixorm.DuplicatedKeyError); ok {
 					if duplicateKeyError.Index != "Name" {

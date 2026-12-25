@@ -18,11 +18,11 @@ const (
 
 type ILocalizer interface {
 	T(bucket string, key string) string
-	LoadBucketFromFile(bucket string, path string, append bool)
-	LoadBucketFromMap(bucket string, pairs map[string]string, append bool)
+	LoadBucketFromFile(bucket string, path string, preserveExisting bool)
+	LoadBucketFromMap(bucket string, pairs map[string]string, preserveExisting bool)
 	SaveBucketToFile(bucket string, path string)
 	PushBucketToSource(bucket string) (err error)
-	PullBucketFromSource(bucket string, append bool) (err error)
+	PullBucketFromSource(bucket string, preserveExisting bool) (err error)
 }
 
 type SimpleLocalizer struct {
@@ -50,7 +50,7 @@ func (l *SimpleLocalizer) T(bucket string, key string) string {
 	return key
 }
 
-func (l *SimpleLocalizer) LoadBucketFromMap(bucket string, pairs map[string]string, append bool) {
+func (l *SimpleLocalizer) LoadBucketFromMap(bucket string, pairs map[string]string, preserveExisting bool) {
 	if bucket == "" {
 		return
 	}
@@ -62,7 +62,7 @@ func (l *SimpleLocalizer) LoadBucketFromMap(bucket string, pairs map[string]stri
 		l.pairs = map[string]string{}
 	}
 
-	if !append {
+	if !preserveExisting {
 		l.removeBucket(bucket)
 	}
 
@@ -71,7 +71,7 @@ func (l *SimpleLocalizer) LoadBucketFromMap(bucket string, pairs map[string]stri
 	}
 }
 
-func (l *SimpleLocalizer) LoadBucketFromFile(bucket string, path string, append bool) {
+func (l *SimpleLocalizer) LoadBucketFromFile(bucket string, path string, preserveExisting bool) {
 	jsonBytes, err := os.ReadFile(path)
 	if err != nil {
 		panic("no such file or directory: " + path)
@@ -83,7 +83,7 @@ func (l *SimpleLocalizer) LoadBucketFromFile(bucket string, path string, append 
 		log.Println("translation file not well formated json", err)
 	}
 
-	l.LoadBucketFromMap(bucket, tempParis, append)
+	l.LoadBucketFromMap(bucket, tempParis, preserveExisting)
 }
 
 func (l *SimpleLocalizer) SaveBucketToFile(bucket string, path string) {
@@ -119,7 +119,7 @@ func (l *SimpleLocalizer) PushBucketToSource(bucket string) (err error) {
 	return
 }
 
-func (l *SimpleLocalizer) PullBucketFromSource(bucket string, append bool) (err error) {
+func (l *SimpleLocalizer) PullBucketFromSource(bucket string, preserveExisting bool) (err error) {
 	if l.source == nil {
 		return errors.New("there is no defined sourced")
 	}
@@ -131,7 +131,7 @@ func (l *SimpleLocalizer) PullBucketFromSource(bucket string, append bool) (err 
 		return
 	}
 
-	l.LoadBucketFromMap(bucket, terms, append)
+	l.LoadBucketFromMap(bucket, terms, preserveExisting)
 
 	return
 }

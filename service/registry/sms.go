@@ -18,6 +18,7 @@ func ServiceProviderSMS(primaryNewFunc sms.NewProviderFunc, secondaryNewFunc sms
 		Name: service.SMSService,
 		Build: func(ctn di.Container) (interface{}, error) {
 			ormConfig := ctn.Get(service.ORMConfigService).(trixorm.ValidatedRegistry)
+
 			entities := ormConfig.GetEntities()
 			if _, ok := entities["entity.SmsTrackerEntity"]; !ok {
 				return nil, errors.New("you should register SmsTrackerEntity")

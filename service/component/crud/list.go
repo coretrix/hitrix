@@ -3,6 +3,7 @@ package crud
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"reflect"
 	"strconv"
 	"strings"
@@ -217,7 +218,7 @@ mainLoop:
 			for selectFiledName := range filterTypes.mapIntStringFilters {
 				if field == selectFiledName {
 					for _, filterValue := range filterTypes.mapIntStringFilters[selectFiledName] {
-						if int64(filterValue.Key) == value.(int64) {
+						if filterValue.Key <= math.MaxInt64 && int64(filterValue.Key) == value.(int64) {
 							selectedNumberFilters[field] = value.(int64)
 
 							continue mainLoop
@@ -232,11 +233,17 @@ mainLoop:
 				continue mainLoop
 			}
 
+			numberValue := value.(float64)
+			if math.IsNaN(numberValue) || math.IsInf(numberValue, 0) ||
+				numberValue < 0 || numberValue >= -float64(math.MinInt64) || math.Trunc(numberValue) != numberValue {
+				continue mainLoop
+			}
+
 			for selectFiledName := range filterTypes.mapIntStringFilters {
 				if field == selectFiledName {
 					for _, filterValue := range filterTypes.mapIntStringFilters[selectFiledName] {
-						if int64(filterValue.Key) == int64(value.(float64)) {
-							selectedNumberFilters[field] = int64(value.(float64))
+						if filterValue.Key <= math.MaxInt64 && int64(filterValue.Key) == int64(numberValue) {
+							selectedNumberFilters[field] = int64(numberValue)
 
 							continue mainLoop
 						}
@@ -265,6 +272,7 @@ mainLoop:
 				if s.Len() == 0 {
 					continue mainLoop
 				}
+
 				for i := 0; i < s.Len(); i++ {
 					selectedArrayStringFilters[field] = append(selectedArrayStringFilters[field], fmt.Sprintf("%v", s.Index(i)))
 				}
@@ -382,7 +390,6 @@ func (c *Crud) groupColumnNamesByFilterType(cols []*Column, request *ListRequest
 	colsMap := map[string]Column{}
 
 	for _, column := range cols {
-
 		colsMap[column.Key] = *column
 
 		if column.Sortable {
@@ -496,7 +503,6 @@ func fetchDependencyValueInt(dependentCol *Column, cols []*Column, request *List
 	}
 
 	if dependentCol.DataMapIntIntKeyStringValue != nil {
-
 		value, ok := v.(float64)
 		if !ok {
 			return nil
@@ -509,7 +515,6 @@ func fetchDependencyValueInt(dependentCol *Column, cols []*Column, request *List
 	}
 
 	if dependentCol.DataMapStringIntKeyStringValue != nil {
-
 		value, ok := v.(string)
 		if !ok {
 			return nil

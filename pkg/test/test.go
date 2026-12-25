@@ -1,12 +1,11 @@
 package test
 
 import (
+	"crypto/rand"
 	"fmt"
-	"math/rand"
 	"net/http/httptest"
 	"os"
 	"testing"
-	"time"
 
 	"github.com/coretrix/trixorm"
 	"github.com/gin-gonic/gin"
@@ -138,14 +137,12 @@ func executeAlters(ormService *trixorm.Engine) {
 }
 
 func getRandomString() string {
-	rand.Seed(time.Now().UnixNano())
+	b := make([]byte, 3)
+	if _, err := rand.Read(b); err != nil {
+		panic(fmt.Errorf("generate random test ID: %w", err))
+	}
 
-	b := make([]byte, 10)
-
-	//nolint //G404: Use of weak random number generator (math/rand instead of crypto/rand)
-	rand.Read(b)
-
-	return fmt.Sprintf("%x%d", b, os.Getpid())[:5]
+	return fmt.Sprintf("%x", b)[:5]
 }
 
 func getParallelID() string {

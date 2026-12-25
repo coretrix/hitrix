@@ -172,6 +172,7 @@ func TestVerifyAccessToken(t *testing.T) {
 		authenticationService := service.DI().Authentication()
 		token, err := authenticationService.GenerateTokenPair(currentUser.ID, accessKey, 10)
 		assert.Nil(t, err)
+
 		fetchedAdminEntity := &entity.DevPanelUserEntity{}
 		payload, err := authenticationService.VerifyAccessToken(ormService, token, fetchedAdminEntity)
 		assert.Nil(t, err)
@@ -208,6 +209,7 @@ func TestVerifyAccessToken(t *testing.T) {
 		authenticationService := service.DI().Authentication()
 		token, err := authenticationService.GenerateTokenPair(currentUser.ID, accessKey, 10)
 		assert.Nil(t, err)
+
 		fetchedAdminEntity := &entity.DevPanelUserEntity{}
 		_, err = authenticationService.VerifyAccessToken(ormService, " wef"+token, fetchedAdminEntity)
 		assert.NotNil(t, err)
@@ -321,6 +323,7 @@ func TestLogoutCurrentSession(t *testing.T) {
 		authenticationService := service.DI().Authentication()
 		accessToken, err := authenticationService.GenerateTokenPair(currentUser.ID, accessKey, 10)
 		assert.Nil(t, err)
+
 		fetchedAdminEntity := &entity.DevPanelUserEntity{}
 		_, err = authenticationService.VerifyAccessToken(ormService, accessToken, fetchedAdminEntity)
 		assert.Nil(t, err)
@@ -367,6 +370,7 @@ func TestLogoutAllSessions(t *testing.T) {
 		authenticationService := service.DI().Authentication()
 		accessToken, err := authenticationService.GenerateTokenPair(currentUser.ID, accessKey, 10)
 		assert.Nil(t, err)
+
 		fetchedAdminEntity := &entity.DevPanelUserEntity{}
 		_, err = authenticationService.VerifyAccessToken(ormService, accessToken, fetchedAdminEntity)
 		assert.Nil(t, err)
@@ -412,6 +416,7 @@ func TestLogoutAllSessions(t *testing.T) {
 		assert.Nil(t, err)
 		accessToken2, err := authenticationService.GenerateTokenPair(currentUser.ID, accessKey2, 10)
 		assert.Nil(t, err)
+
 		fetchedAdminEntity := &entity.DevPanelUserEntity{}
 		_, err = authenticationService.VerifyAccessToken(ormService, accessToken1, fetchedAdminEntity)
 		assert.Nil(t, err)

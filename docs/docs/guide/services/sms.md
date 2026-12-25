@@ -1,6 +1,6 @@
 # SMS Service
 This service is capable of sending sms messages using different providers .
-We supports next providers `twilio` `sinch` `kavenegar` `link mobility` `mobica`
+We supports next providers `twilio` `sinch` `link mobility` `mobica`
 
 Register the service into your `main.go` file:
 ```go 
@@ -40,9 +40,6 @@ sms:
     sid: ENV[SMS_TWILIO_SID]
     token: ENV[SMS_TWILIO_TOKEN]
     from_number: ENV[SMS_TWILIO_FROM_NUMBER]
-  kavenegar:
-    api_key: ENV[SMS_KAVENEGAR_API_KEY]
-    sender: ENV[SMS_KAVENEGAR_SENDER]
   sinch:
     app_id: ENV[SMS_SINCH_APP_ID]
     app_secret: ENV[SMS_SINCH_APP_SECRET]

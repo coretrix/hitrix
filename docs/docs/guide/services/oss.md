@@ -110,3 +110,15 @@ fileObject, err := uploads.CompleteResumableUpload(ctx, namespace, upload)
 
 See [Google's resumable upload protocol](https://cloud.google.com/storage/docs/performing-resumable-uploads)
 and [CORS behavior](https://cloud.google.com/storage/docs/cross-origin).
+
+
+## AWS SDK v2 compatibility
+
+Amazon OSS and the legacy Amazon S3 provider now use AWS SDK for Go v2.
+`GetClient()` returns a `*s3.Client` from
+`github.com/aws/aws-sdk-go-v2/service/s3`; update any type assertions or direct
+SDK calls in consuming applications. SDK operations take a context as their first
+argument. The configured credentials, region, endpoint, path-style bucket URLs,
+and bucket mappings continue to be used.
+
+Google OSS credentials must be a Google service-account JSON file.

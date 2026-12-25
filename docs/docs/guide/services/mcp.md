@@ -65,5 +65,5 @@ For example, tool arguments to inspect recurring service errors:
 {"group":"service","sort_by":"counter","page_size":10,"query":"timeout"}
 ```
 
-Tests in `tests/mcp` exercise the endpoint through `InitGin`, using in-memory
+Tests in `test/mcp` exercise the endpoint through `InitGin`, using in-memory
 readers and temporary configuration. They require no database or cache service.

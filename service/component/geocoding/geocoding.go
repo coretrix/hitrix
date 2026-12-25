@@ -2,14 +2,11 @@ package geocoding
 
 import (
 	"context"
-	"errors"
-
-	"googlemaps.github.io/maps"
-
 	//nolint //G501: Blocklisted import crypto/md5: weak cryptographic primitive, but just fine for caching
 	"crypto/md5"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -17,6 +14,7 @@ import (
 	"time"
 
 	"github.com/coretrix/trixorm"
+	"googlemaps.github.io/maps"
 
 	"github.com/coretrix/hitrix/pkg/entity"
 	"github.com/coretrix/hitrix/service/component/clock"
@@ -25,7 +23,13 @@ import (
 type IGeocoding interface {
 	SnapToRoad(ctx context.Context, dto *maps.SnapToRoadRequest) (*maps.SnapToRoadResponse, error)
 	Geocode(ctx context.Context, ormService *trixorm.Engine, address string, language string) (*Address, error)
-	ReverseGeocode(ctx context.Context, ormService *trixorm.Engine, latLng *LatLng, language string, skipFormattedAddressComponents bool) (*Address, error)
+	ReverseGeocode(
+		ctx context.Context,
+		ormService *trixorm.Engine,
+		latLng *LatLng,
+		language string,
+		skipFormattedAddressComponents bool,
+	) (*Address, error)
 	CutCoordinates(float float64, precision int) (float64, error)
 }
 
@@ -100,6 +104,7 @@ func (g *Geocoding) Geocode(ctx context.Context, ormService *trixorm.Engine, add
 	if err != nil {
 		return nil, err
 	}
+
 	if g.useCaching && geocodedAddress.Found {
 		now := g.clock.Now()
 
@@ -126,7 +131,13 @@ func (g *Geocoding) Geocode(ctx context.Context, ormService *trixorm.Engine, add
 	return geocodedAddress, nil
 }
 
-func (g *Geocoding) ReverseGeocode(ctx context.Context, ormService *trixorm.Engine, latLng *LatLng, language string, skipFormattedAddressComponents bool) (*Address, error) {
+func (g *Geocoding) ReverseGeocode(
+	ctx context.Context,
+	ormService *trixorm.Engine,
+	latLng *LatLng,
+	language string,
+	skipFormattedAddressComponents bool,
+) (*Address, error) {
 	cacheLat := latLng.Lat
 	cacheLng := latLng.Lng
 

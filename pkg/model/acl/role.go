@@ -166,7 +166,10 @@ type resourceMapping map[uint64]*entity.ResourceEntity
 
 type permissionMapping map[uint64]*entity.PermissionEntity
 
-func validateResourcesAndPermissions(ormService *trixorm.Engine, resources []*acl.RoleResourceRequestDTO) (resourceMapping, permissionMapping, error) {
+func validateResourcesAndPermissions(
+	ormService *trixorm.Engine,
+	resources []*acl.RoleResourceRequestDTO,
+) (resourceMapping, permissionMapping, error) {
 	resourceIDs := make([]uint64, len(resources))
 	permissionIDs := make([]uint64, 0)
 

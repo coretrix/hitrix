@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/xorcare/pointer"
 
 	entityExample "github.com/coretrix/hitrix/example/entity"
 	"github.com/coretrix/hitrix/pkg/dto/acl"
@@ -122,8 +121,8 @@ func TestListRolesAction(t *testing.T) {
 	got := &acl.RolesResponseDTO{}
 
 	request := &crud.ListRequest{
-		Page:     pointer.Int(1),
-		PageSize: pointer.Int(2),
+		Page:     new(1),
+		PageSize: new(2),
 	}
 
 	err := SendHTTPRequestWithBody(ctx, http.MethodPost, "/acl/roles/", request, false, got)
@@ -210,11 +209,11 @@ func TestGetRoleAction(t *testing.T) {
 				Name: "user",
 				Permissions: []*acl.PermissionResponseDTO{
 					{
-						ID:   1,
+						ID:   permission1.ID,
 						Name: "create",
 					},
 					{
-						ID:   2,
+						ID:   permission2.ID,
 						Name: "view",
 					},
 				},

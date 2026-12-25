@@ -240,12 +240,14 @@ func (controller *ErrorLogController) createJiraTicketByGroup(c *gin.Context, gr
 	}
 
 	timeValue := ""
+
 	if unixTime, hasTime := redisStorage.HGet(group, id+":time"); hasTime && unixTime != "" {
 		timestamp, err := strconv.ParseInt(strings.TrimSpace(unixTime), 10, 64)
 		if err == nil {
 			timeValue = time.Unix(timestamp, 0).Format(time.RFC3339)
 		}
 	}
+
 	if timeValue == "" {
 		timeValue = time.Now().Format(time.RFC3339)
 	}
@@ -307,6 +309,7 @@ func (controller *ErrorLogController) createJiraTicketByGroup(c *gin.Context, gr
 	req.SetBasicAuth(jiraUser, jiraToken)
 
 	client := &http.Client{Timeout: 20 * time.Second}
+
 	resp, err := client.Do(req)
 	if err != nil {
 		response.ErrorResponseGlobal(c, err, nil)

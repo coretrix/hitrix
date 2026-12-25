@@ -181,7 +181,7 @@ func (o *OTP) sendSMS(ormService *trixorm.Engine, send Send) (string, error) {
 		text := code
 
 		if send.SMSCustomMessage != "" {
-			text = strings.Replace(send.SMSCustomMessage, "_CODE_", code, -1)
+			text = strings.ReplaceAll(send.SMSCustomMessage, "_CODE_", code)
 		}
 
 		otpTrackerEntity := &entity.OTPTrackerEntity{
@@ -195,7 +195,6 @@ func (o *OTP) sendSMS(ormService *trixorm.Engine, send Send) (string, error) {
 		}
 
 		otpTrackerEntity.GatewaySendRequest, otpTrackerEntity.GatewaySendResponse, err = gateway.SendOTP(phone, text)
-
 		if err != nil {
 			otpTrackerEntity.GatewaySendStatus = entity.OTPTrackerGatewaySendStatusGatewayError
 		} else {
@@ -251,7 +250,6 @@ func (o *OTP) sendEmail(ormService *trixorm.Engine, send Send) (string, error) {
 		TemplateName: send.EmailConfig.TemplateName,
 		TemplateData: map[string]interface{}{"code": code},
 	})
-
 	if err != nil {
 		otpTrackerEntity.GatewaySendStatus = entity.OTPTrackerGatewaySendStatusGatewayError
 	} else {
@@ -278,7 +276,6 @@ func (o *OTP) verifySMS(ormService *trixorm.Engine, verify Verify) (bool, bool, 
 
 	otpTrackerEntity.GatewayVerifyRequest, otpTrackerEntity.GatewayVerifyResponse, otpRequestValid, otpCodeValid, err =
 		gateway.VerifyOTP(verify.Phone, verify.Code, otpTrackerEntity.Code)
-
 	if err != nil {
 		otpTrackerEntity.GatewayVerifyStatus = entity.OTPTrackerGatewayVerifyStatusGatewayError
 	} else if !otpRequestValid {
@@ -319,7 +316,6 @@ func (o *OTP) getOTPTrackerEntity(ormService *trixorm.Engine, verifyKey string) 
 	}
 
 	otpTrackerEntityID, err := strconv.ParseUint(otpTrackerEntityIDString, 10, 64)
-
 	if err != nil {
 		return nil, errors.New("OTP: " + err.Error())
 	}
